@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Ujian Pendidikan Kewarganegaraan - Demokrasi & Integrasi Internasional</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar untuk navigasi soal */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    PKn
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Simulasi Ujian Kewarganegaraan</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Bab VII: Demokrasi Pancasila &bull; Bab IV: Integrasi Internasional</p>
+                </div>
+            </div>
+            
+            <!-- Status Bar saat Ujian Berlangsung -->
+            <div id="quiz-header-controls" class="hidden items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display" class="text-sm font-mono font-semibold text-slate-800">00:00</span>
+                </div>
+                <button onclick="openConfirmModal()" class="bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+                    Selesai &amp; Nilai
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. START SCREEN -->
+        <section id="start-screen" class="max-w-3xl mx-auto fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-red-800 via-red-700 to-amber-700 px-6 py-8 sm:px-10 sm:py-10 text-white">
+                    <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                        Mata Kuliah Wajib Umum (UNO1007)
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                        Simulasi Evaluasi Kompetensi Kewarganegaraan
+                    </h2>
+                    <p class="text-red-100 text-sm sm:text-base leading-relaxed">
+                        Uji pemahaman analitis Anda mengenai Demokrasi Indonesia berlandaskan Pancasila &amp; UUD NRI 1945 serta dinamika Integrasi Internasional dan Globalisasi.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-10 space-y-6">
+                    <!-- Statistik Soal -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Soal</p>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">40 Butir</p>
+                            <p class="text-xs text-slate-500 mt-1">Pilihan Ganda (A–D)</p>
+                        </div>
+                        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
+                            <p class="text-xs font-medium text-amber-800 uppercase tracking-wider">Studi Kasus (90%)</p>
+                            <p class="text-2xl font-extrabold text-amber-900 mt-1">36 Soal</p>
+                            <p class="text-xs text-amber-700 mt-1">Analisis Fenomena &amp; Praksis</p>
+                        </div>
+                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-4">
+                            <p class="text-xs font-medium text-blue-800 uppercase tracking-wider">Konsep Teori (10%)</p>
+                            <p class="text-2xl font-extrabold text-blue-900 mt-1">4 Soal</p>
+                            <p class="text-xs text-blue-700 mt-1">Landasan Filosofis &amp; Definisi</p>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Mode Simulasi -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-3">Pilih Mode Simulasi:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label class="relative flex flex-col p-4 bg-white border-2 border-red-600 rounded-2xl cursor-pointer transition shadow-sm" id="mode-card-practice">
+                                <input type="radio" name="sim-mode" value="practice" checked class="sr-only" onchange="selectMode('practice')">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-bold text-slate-900 text-sm sm:text-base">Mode Latihan Interaktif</span>
+                                    <span class="w-5 h-5 rounded-full border-2 border-red-600 flex items-center justify-center" id="radio-dot-practice">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Langsung menampilkan status <strong>Benar / Salah</strong>, kunci jawaban, dan <strong>pembahasan mendalam</strong> setiap kali Anda memilih opsi.
+                                </p>
+                            </label>
+
+                            <label class="relative flex flex-col p-4 bg-white border-2 border-slate-200 hover:border-slate-300 rounded-2xl cursor-pointer transition" id="mode-card-exam">
+                                <input type="radio" name="sim-mode" value="exam" class="sr-only" onchange="selectMode('exam')">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-bold text-slate-900 text-sm sm:text-base">Mode Ujian Evaluasi</span>
+                                    <span class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center" id="radio-dot-exam">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Menyerupai ujian sesungguhnya. Jawaban dapat diubah selama waktu berjalan; skor dan pembahasan muncul di akhir.
+                                </p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Opsi Acak Soal -->
+                    <div class="flex items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Acak Urutan Soal</p>
+                            <p class="text-xs text-slate-500">Mengacak posisi 40 soal agar latihan lebih menantang</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="shuffle-toggle" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-700"></div>
+                        </label>
+                    </div>
+
+                    <button onclick="startSimulation()" class="w-full bg-red-700 hover:bg-red-800 active:bg-red-900 text-white font-bold py-4 px-6 rounded-2xl shadow-md hover:shadow-lg transition text-base flex items-center justify-center gap-2">
+                        <span>Mulai Simulasi Sekarang</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. QUIZ SCREEN -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-2xl p-4 mb-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-700">Progres Pengerjaan:</span>
+                        <span id="progress-text" class="text-xs font-extrabold text-red-700">0 / 40 Dijawab</span>
+                    </div>
+                    <div id="live-score-badge" class="hidden items-center gap-3 text-xs font-bold">
+                        <span class="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">Benar: <span id="live-correct">0</span></span>
+                        <span class="text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">Salah: <span id="live-wrong">0</span></span>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-red-700 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kolom Kiri: Area Soal -->
+                <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <!-- Metadata Soal -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span id="question-number-badge" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                                Soal 1 dari 40
+                            </span>
+                            <span id="question-type-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl">
+                                Studi Kasus (90%)
+                            </span>
+                        </div>
+                        <span id="question-topic-badge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+                            Bab VII: Demokrasi Pancasila
+                        </span>
+                    </div>
+
+                    <!-- Teks Pertanyaan -->
+                    <div id="question-text" class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed mb-6">
+                        <!-- Diisi oleh JS -->
+                    </div>
+
+                    <!-- Daftar Opsi Jawaban -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Diisi oleh JS -->
+                    </div>
+
+                    <!-- Kotak Feedback Benar / Salah & Pembahasan (Muncul di Mode Latihan) -->
+                    <div id="explanation-box" class="hidden mt-6 rounded-2xl p-5 border transition-all">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <div id="feedback-icon"></div>
+                            <h4 id="feedback-title" class="font-extrabold text-base"></h4>
+                        </div>
+                        <p id="explanation-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Navigasi Bawah -->
+                    <div class="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-100">
+                        <button id="btn-prev" onclick="prevQuestion()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            <span>Sebelumnya</span>
+                        </button>
+
+                        <button id="btn-next" onclick="nextQuestion()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+                            <span>Selanjutnya</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Navigasi Nomor Soal (1-40) -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+                        <span class="text-xs text-slate-500">Klik untuk lompat</span>
+                    </div>
+
+                    <!-- Grid 40 Nomor -->
+                    <div id="question-nav-grid" class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1">
+                        <!-- Diisi oleh JS -->
+                    </div>
+
+                    <!-- Legenda Warna -->
+                    <div id="nav-legend" class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                            <span>Belum dijawab</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-slate-900 inline-block"></span>
+                            <span>Aktif dibuka</span>
+                        </div>
+                        <div class="flex items-center gap-2 legend-practice">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span>
+                            <span>Jawaban Benar</span>
+                        </div>
+                        <div class="flex items-center gap-2 legend-practice">
+                            <span class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></span>
+                            <span>Jawaban Salah</span>
+                        </div>
+                        <div class="hidden items-center gap-2 legend-exam">
+                            <span class="w-3.5 h-3.5 rounded bg-blue-600 inline-block"></span>
+                            <span>Sudah dijawab</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RESULT SCREEN -->
+        <section id="result-screen" class="hidden max-w-5xl mx-auto fade-in space-y-6">
+            <!-- Kartu Ringkasan Skor -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="text-center md:text-left">
+                        <span class="inline-block bg-white/15 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                            Hasil Evaluasi Simulasi
+                        </span>
+                        <h2 id="result-predicate" class="text-2xl sm:text-3xl font-extrabold mb-2">Sangat Memuaskan!</h2>
+                        <p id="result-summary-text" class="text-slate-300 text-sm max-w-xl">
+                            Anda telah menyelesaikan 40 soal evaluasi Pendidikan Kewarganegaraan (90% Studi Kasus &amp; 10% Teori).
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-6 bg-white/10 backdrop-blur-sm px-6 py-5 rounded-2xl border border-white/15">
+                        <div class="text-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Skor Akhir</p>
+                            <p id="final-score" class="text-4xl sm:text-5xl font-black text-amber-400 mt-1">0</p>
+                        </div>
+                        <div class="h-12 w-px bg-white/20"></div>
+                        <div class="space-y-1.5 text-sm">
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-emerald-300 font-medium">Benar:</span>
+                                <span id="final-correct" class="font-bold text-white">0</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-rose-300 font-medium">Salah:</span>
+                                <span id="final-wrong" class="font-bold text-white">0</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="text-slate-300 font-medium">Waktu:</span>
+                                <span id="final-time" class="font-mono font-bold text-white">00:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rincian Performa Kategori -->
+                <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 border-b border-slate-200">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-semibold text-amber-700">Studi Kasus (36 Soal)</p>
+                        <p id="stat-case" class="text-xl font-extrabold text-slate-900 mt-1">0 / 36</p>
+                        <p id="stat-case-pct" class="text-xs text-slate-500 mt-0.5">Akurasi: 0%</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-semibold text-blue-700">Teori Murni (4 Soal)</p>
+                        <p id="stat-theory" class="text-xl font-extrabold text-slate-900 mt-1">0 / 4</p>
+                        <p id="stat-theory-pct" class="text-xs text-slate-500 mt-0.5">Akurasi: 0%</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-semibold text-red-700">Bab VII: Demokrasi</p>
+                        <p id="stat-bab7" class="text-xl font-extrabold text-slate-900 mt-1">0 / 26</p>
+                        <p id="stat-bab7-pct" class="text-xs text-slate-500 mt-0.5">Akurasi: 0%</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-semibold text-indigo-700">Bab IV: Integrasi Global</p>
+                        <p id="stat-bab4" class="text-xl font-extrabold text-slate-900 mt-1">0 / 14</p>
+                        <p id="stat-bab4-pct" class="text-xs text-slate-500 mt-0.5">Akurasi: 0%</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterReview('all')" id="filter-all" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition">Semua (40)</button>
+                        <button onclick="filterReview('wrong')" id="filter-wrong" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Hanya yang Salah</button>
+                        <button onclick="filterReview('correct')" id="filter-correct" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Hanya yang Benar</button>
+                    </div>
+
+                    <button onclick="resetToStart()" class="bg-red-700 hover:bg-red-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Ulangi Simulasi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Reviu Pembahasan 40 Soal -->
+            <div id="review-list" class="space-y-4">
+                <!-- Diisi oleh JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Konfirmasi Selesai (Pengganti confirm()) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl border border-slate-200 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Akhiri Simulasi Sekarang?</h3>
+            <p id="confirm-modal-desc" class="text-sm text-slate-600 leading-relaxed mb-6">
+                Pastikan Anda telah memeriksa jawaban Anda.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+                    Lanjut Mengerjakan
+                </button>
+                <button onclick="finishSimulation()" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm transition shadow-sm">
+                    Ya, Lihat Hasil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * BANK SOAL PENDIDIKAN KEWARGANEGARAAN (40 SOAL)
+         * Komposisi ketat:
+         * - 36 Soal Studi Kasus (90%) -> type: 'case'
+         * - 4 Soal Teori Murni (10%)  -> type: 'theory'
+         * Materi mencakup BAB VII (Demokrasi Indonesia) dan BAB IV (Integrasi Internasional & Globalisasi).
+         */
+        const QUESTION_BANK = [
+            // --- 4 SOAL TEORI (10%) ---
+            {
+                id: 1,
+                type: 'theory',
+                bab: 'Bab VII',
+                topic: 'Konsep & Fondasi Demokrasi Pancasila',
+                question: 'Dalam kajian filsafat politik ketatanegaraan Indonesia, Demokrasi Pancasila dibedakan secara mendasar dari demokrasi sekuler Barat karena menganut paham "teodemokrasi". Makna utama dari konsep teodemokrasi tersebut adalah...',
+                options: [
+                    'Negara dipimpin langsung oleh lembaga keagamaan tertinggi yang memiliki otoritas mutlak atas hukum positif',
+                    'Penyelenggaraan kedaulatan rakyat dan sistem kenegaraan harus taat asas serta selaras dengan nilai-nilai Ketuhanan Yang Maha Esa',
+                    'Pemisahan secara kaku antara ruang publik kenegaraan dengan nilai-nilai moral keagamaan demi menjamin kebebasan individu',
+                    'Pengambilan keputusan politik semata-mata ditentukan melalui mekanisme suara terbanyak (voting) kelompok agama mayoritas'
+                ],
+                answer: 1,
+                explanation: 'Teodemokrasi dalam Demokrasi Pancasila bermakna bahwa seluruh seluk-beluk sistem dan perilaku penyelenggaraan kenegaraan Republik Indonesia harus taat asas dan konsisten dengan nilai-nilai dasar Ketuhanan Yang Maha Esa (Sila Pertama), bukan negara agama maupun negara sekuler.'
+            },
+            {
+                id: 2,
+                type: 'theory',
+                bab: 'Bab VII',
+                topic: '10 Pilar Demokrasi Pancasila',
+                question: 'Menurut konstruksi konstitusional UUD NRI Tahun 1945, pilar "Demokrasi dengan Kemakmuran" menegaskan bahwa sistem demokrasi di Indonesia tidak berhenti pada prosedur pemilihan pemimpin atau kebebasan sipil, melainkan ditujukan untuk...',
+                options: [
+                    'Membuka seluas-luasnya mekanisme pasar bebas tanpa campur tangan negara agar modal asing cepat masuk',
+                    'Membangun negara kemakmuran (welvaarts staat) yang dikelola oleh dan untuk sebesar-besarnya kemakmuran rakyat Indonesia',
+                    'Menjamin hak istimewa bagi kelompok pengusaha nasional sebagai motor utama penggerak pertumbuhan ekonomi',
+                    'Memusatkan seluruh pengelolaan sumber daya alam daerah pada pemerintah pusat demi efisiensi anggaran negara'
+                ],
+                answer: 1,
+                explanation: 'Pilar ke-9 Demokrasi Pancasila (Demokrasi dengan Kemakmuran) menegaskan bahwa demokrasi menurut UUD 1945 ditujukan untuk membangun negara kemakmuran (welvaarts staat) oleh dan untuk sebesar-besarnya rakyat Indonesia.'
+            },
+            {
+                id: 3,
+                type: 'theory',
+                bab: 'Bab IV',
+                topic: 'Konsensus Konsep Globalisasi',
+                question: 'Dalam kajian sosiologi dan filsafat sosial (sebagaimana dirangkum dalam Stanford Encyclopedia of Philosophy), salah satu konsensus utama para ahli mengenai globalisasi adalah fenomena "deteritorialisasi", yang berarti...',
+                options: [
+                    'Penghapusan seluruh kedaulatan hukum negara-bangsa untuk digantikan oleh satu pemerintahan dunia tunggal',
+                    'Pudarnya pengaruh batas-batas geografis dan teritorial dalam membatasi interaksi sosial, ekonomi, maupun arus informasi lintas negara',
+                    'Penyeragaman batas wilayah administratif antarnegara yang tergabung dalam kawasan perdagangan bebas regional',
+                    'Penguatan kembali proteksionisme wilayah lokal guna membendung masuknya pengaruh kebudayaan asing'
+                ],
+                answer: 1,
+                explanation: 'Deteritorialisasi dalam lima konsensus globalisasi berarti pudarnya pengaruh batas geografis sehingga hubungan sosial, ekonomi, dan pertukaran informasi antarindividu atau masyarakat di tempat berjauhan berlangsung tanpa terhalang sekat ruang teritorial.'
+            },
+            {
+                id: 4,
+                type: 'theory',
+                bab: 'Bab IV',
+                topic: 'Bentuk-Bentuk Integrasi Internasional',
+                question: 'Dalam kerja sama ekonomi internasional, tahapan integrasi yang ditandai dengan pendirian atau adopsi satu mata uang tunggal bersama oleh negara-negara anggota untuk meningkatkan efisiensi perdagangan dan stabilitas moneter disebut...',
+                options: [
+                    'Kemitraan Perdagangan Bebas (Free Trade Area)',
+                    'Pasar Bersama (Common Market)',
+                    'Uni Mata Uang (Currency/Monetary Union)',
+                    'Aliansi Politik Regional (Political Alliance)'
+                ],
+                answer: 2,
+                explanation: 'Uni Mata Uang (Monetary/Currency Union) adalah bentuk integrasi internasional berupa pendirian mata uang bersama atau adopsi mata uang tunggal (seperti Euro di kawasan Uni Eropa) guna memperlancar transaksi dan menjaga stabilitas ekonomi antaranggota.'
+            },
+
+            // --- 36 SOAL STUDI KASUS (90%) ---
+            {
+                id: 5,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Sumber Nilai: Demokrasi Desa (Minangkabau)',
+                question: 'Studi Kasus: Di sebuah Nagari di Sumatera Barat, terjadi perbedaan pendapat tajam antara pemangku adat dan kelompok pemuda mengenai pemanfaatan tanah ulayat untuk pembangunan fasilitas wisata desa. Alih-alih melakukan pemungutan suara yang membelah warga menjadi kubu menang dan kalah, Kerapatan Adat Nagari menggelar musyawarah berhari-hari berpegang pada pepatah "Bulek aie dek pambuluah, bulek kato dek mufakat" serta prinsip bahwa penghulu tunduk pada mufakat, dan mufakat tunduk pada "alur dan patut". Nilai demokrasi asli Indonesia yang tercermin dalam kasus tersebut adalah...',
+                options: [
+                    'Kekuasaan mutlak pemimpin adat yang keputusannya tidak dapat diganggu gugat oleh warga nagari',
+                    'Keputusan kolektif melalui konsensus mufakat yang dibatasi oleh nilai kebenaran, kepatutan, dan kepemilikan bersama',
+                    'Penerapan demokrasi liberal berbasis suara mayoritas untuk mempercepat investasi ekonomi di desa',
+                    'Hak rakyat untuk menyingkir dari wilayah kekuasaan pemimpin apabila terjadi konflik kepentingan'
+                ],
+                answer: 1,
+                explanation: 'Tradisi Nagari di Minangkabau mencerminkan demokrasi desa asli Indonesia: tanah dimiliki bersama oleh masyarakat (bukan raja), keputusan diambil lewat mufakat ("bulek kato dek mufakat"), dan kekuasaan penghulu dibatasi oleh "alur dan patut" (kebenaran dan kepatutan).'
+            },
+            {
+                id: 6,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Sumber Nilai: Demokrasi Desa (Tradisi Pepe)',
+                question: 'Studi Kasus: Pada masa kerajaan tradisional di Jawa, sekelompok petani desa merasa terbebani oleh kebijakan pajak hasil bumi yang dipungut secara sewenang-wenang oleh pejabat setempat. Mereka kemudian berbondong-bondong mendatangi alun-alun keraton dan duduk berjemur di bawah terik matahari (tradisi pepe) secara damai hingga raja mendengar keluhan mereka. Menurut pemikiran Mohammad Hatta, praktik historis tersebut membuktikan bahwa...',
+                options: [
+                    'Masyarakat Nusantara sejak dahulu memiliki mekanisme protes massa damai sebagai kontrol terhadap kekuasaan yang tidak adil',
+                    'Sistem feodalisme kerajaan di Jawa sepenuhnya identik dengan demokrasi parlementer modern di Eropa',
+                    'Rakyat di masa kerajaan tidak memiliki saluran aspirasi sama sekali sehingga selalu menempuh pemberontakan bersenjata',
+                    'Demokrasi di Indonesia murni merupakan barang impor yang baru dikenal setelah kedatangan bangsa Barat'
+                ],
+                answer: 0,
+                explanation: 'Mohammad Hatta menegaskan bahwa demokrasi asli Indonesia memiliki tiga ciri utama: cita-cita rapat, cita-cita massa protes (seperti tradisi pepe di Jawa), dan cita-cita tolong-menolong, yang membuktikan demokrasi berakar dari tradisi Nusantara.'
+            },
+            {
+                id: 7,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Local Genius Nusantara: Subak & Banjar di Bali',
+                question: 'Studi Kasus: Di tengah pesatnya pembangunan hotel dan vila di Bali, sistem pengairan sawah tradisional (Subak) dan organisasi kemasyarakatan desa (Banjar) tetap mampu mengatur pembagian air secara adil dan menjaga kerukunan warga melalui rapat rutin (paruman) yang berlandaskan falsafah Tri Hita Karana. Dalam arsitektur Demokrasi Pancasila, praktik otonom di tingkat lokal ini menjadi sumber nilai utama bagi...',
+                options: [
+                    'Sentralisasi pengelolaan sumber daya air oleh pemerintah pusat',
+                    'Sila Keempat Pancasila yang mengutamakan hikmat kebijaksanaan dalam permusyawaratan dan harmoni sosial',
+                    'Penghapusan peran lembaga adat agar digantikan sepenuhnya oleh korporasi swasta',
+                    'Dominasi kepentingan ekonomi pariwisata di atas kelestarian lingkungan masyarakat adat'
+                ],
+                answer: 1,
+                explanation: 'Local genius Nusantara seperti Banjar dan Subak di Bali (serta Nagari, Rembug Desa, Pepung Adat, dan Sitou Timou Tumou Tou) dikristalisasi oleh para pendiri bangsa ke dalam Sila Keempat Pancasila.'
+            },
+            {
+                id: 8,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Sumber Nilai: Agama & Piagam Madinah',
+                question: 'Studi Kasus: Sebuah kota metropolitan di Indonesia memiliki penduduk yang sangat majemuk dari segi agama, suku, dan bahasa. Menjelang perayaan hari besar keagamaan yang berdekatan, pemerintah kota bersama tokoh lintas agama menyepakati pakta sosial yang menjamin kebebasan beribadah setiap kelompok sekaligus menegaskan tanggung jawab bersama menjaga keamanan kota sebagai satu kesatuan warga. Praktik ini selaras dengan sumber nilai demokrasi dari agama, khususnya teladan Piagam Madinah dalam konsep...',
+                options: [
+                    'Asimilasi paksa kelompok minoritas ke dalam budaya mayoritas demi stabilitas keamanan',
+                    'Ummatan wahidah, yakni penyatuan seluruh elemen masyarakat menjadi satu komunitas warga negara untuk maslahat bersama tanpa diskriminasi agama',
+                    'Pemisahan wilayah tempat tinggal berdasarkan kelompok keyakinan untuk mencegah gesekan sosial',
+                    'Pemberian hak politik eksklusif hanya kepada pemeluk agama tertentu dalam pemerintahan kota'
+                ],
+                answer: 1,
+                explanation: 'Piagam Madinah yang dibangun Nabi Muhammad SAW menjadi sumber nilai demokrasi dari agama karena mendirikan negara-bangsa atas dasar penyatuan seluruh kekuatan masyarakat menjadi bangsa yang satu (ummatan wahidah) demi maslahat bersama (common good) tanpa membeda-bedakan kelompok keagamaan.'
+            },
+            {
+                id: 9,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Sumber Nilai: Pemikiran Barat & Pergerakan Nasional',
+                question: 'Studi Kasus: Pada awal abad ke-20, kebijakan Politik Etis membuka akses pendidikan modern bagi segelintir bumiputera. Meski kolonialisme Belanda bersifat represif, para terpelajar Indonesia memanfaatkan kapitalisme percetakan, klub diskusi, serta keanggotaan di Volksraad untuk mendirikan organisasi seperti Boedi Oetomo dan Sarekat Islam guna mengkritik ketidakadilan kolonial. Fenomena ini menunjukkan peran sumber nilai Barat dalam demokrasi Indonesia berupa...',
+                options: [
+                    'Penerimaan total terhadap sistem imperialisme dan kapitalisme kolonial sebagai bentuk negara ideal',
+                    'Tumbuhnya ruang publik modern, kesadaran kesetaraan humanis, serta pelembagaan gerakan sosial dan partai politik',
+                    'Hilangnya seluruh nilai gotong royong dan musyawarah desa karena digantikan oleh budaya Eropa',
+                    'Keberhasilan pemerintah kolonial Belanda memberikan kemerdekaan penuh melalui lembaga Volksraad'
+                ],
+                answer: 1,
+                explanation: 'Kontak dengan Barat selama penjajahan memiliki dua sisi: represi imperialisme-kapitalisme dan sisi humanisme-demokratis yang memicu tumbuhnya ruang publik modern (institusi pendidikan, pers, pergerakan sosial, partai politik sejak 1920-an, dan Volksraad).'
+            },
+            {
+                id: 10,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Kecerdasan vs Kekuatan Massa',
+                question: 'Studi Kasus: Dalam pembahasan rancangan peraturan daerah tentang tata ruang, dua kelompok organisasi kemasyarakatan saling mengerahkan ribuan massa untuk mengepung gedung DPRD dan mengancam akan melakukan tindakan anarkis apabila tuntutannya tidak segera disahkan tanpa kajian. Ditinjau dari 10 Pilar Demokrasi Pancasila, tindakan memaksakan kehendak lewat tekanan fisik massa tersebut bertentangan langsung dengan pilar...',
+                options: [
+                    'Demokrasi dengan Otonomi Daerah',
+                    'Demokrasi dengan Kecerdasan (rohaniah, aqliyah/rasional, dan emosional)',
+                    'Demokrasi dengan Kemakmuran',
+                    'Demokrasi dengan Pembagian Kekuasaan'
+                ],
+                answer: 1,
+                explanation: 'Pilar ke-2 (Demokrasi dengan Kecerdasan) menegaskan bahwa penyelenggaraan demokrasi menurut UUD 1945 bukan dijalankan dengan kekuatan naluri, kekuatan otot, atau kekuatan massa semata-mata, melainkan menuntut kecerdasan rohaniah, rasional, dan emosional.'
+            },
+            {
+                id: 11,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Rule of Law',
+                question: 'Studi Kasus: Menjelang pemungutan suara pemilihan kepala daerah, beredar kampanye hitam berisi fitnah keji dan ujaran kebencian yang memicu bentrokan antarwarga di beberapa kecamatan, sementara aparat penegak hukum bersikap pasif membiarkan pelanggaran aturan kampanye. Dalam perspektif pilar "Demokrasi dengan Rule of Law", kondisi tersebut mencerminkan gagalnya fungsi hukum dalam menjamin...',
+                options: [
+                    'Legal truth dan legal interest, karena demokrasi berubah menjadi manipulatif, menyebarkan fitnah, dan memicu perpecahan',
+                    'Hak imunitas mutlak bagi seluruh peserta pemilihan umum selama masa kampanye berlangsung',
+                    'Kebebasan berpendapat tanpa batas yang memperbolehkan ujaran kebencian demi partisipasi politik',
+                    'Dominasi kekuasaan eksekutif dalam mengendalikan seluruh proses peradilan pemilu'
+                ],
+                answer: 0,
+                explanation: 'Pilar Demokrasi dengan Rule of Law mencakup empat aspek: legal truth (kebenaran hukum, bukan demokrasi manipulatif), legal justice (keadilan hukum), legal security (kepastian hukum, bukan anarki), dan legal interest (manfaat hukum seperti kedamaian dan pembangunan, bukan mempopulerkan fitnah dan perpecahan).'
+            },
+            {
+                id: 12,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Pembagian Kekuasaan (Checks and Balances)',
+                question: 'Studi Kasus: Pemerintah mengajukan Rancangan Undang-Undang (RUU) strategis ke DPR. Setelah melalui pembahasan mendalam, DPR menolak beberapa pasal karena dinilai berpotensi melanggar hak privasi warga negara, dan Mahkamah Konstitusi kemudian membatalkan norma serupa melalui uji materiil (judicial review). Mekanisme ketatanegaraan dalam kasus ini merupakan implementasi dari pilar...',
+                options: [
+                    'Pemusatan kekuasaan tertinggi pada lembaga kepresidenan (executive heavy)',
+                    'Demokrasi dengan Pembagian Kekuasaan yang menerapkan sistem checks and balances antarlembaga negara',
+                    'Supremasi parlemen di mana presiden hanya berperan sebagai simbol seremonial negara',
+                    'Demokrasi langsung tanpa melalui lembaga perwakilan rakyat'
+                ],
+                answer: 1,
+                explanation: 'Pilar ke-5 (Demokrasi dengan Pembagian Kekuasaan) menekankan bahwa kekuasaan negara tidak tak terbatas, melainkan dibagi kepada badan-badan negara yang bertanggung jawab melalui mekanisme division and separation of power dengan sistem saling mengawasi dan mengimbangi (checks and balances).'
+            },
+            {
+                id: 13,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Pengadilan yang Merdeka',
+                question: 'Studi Kasus: Seorang warga negara biasa menggugat kebijakan pembatalan izin usaha oleh seorang pejabat tinggi kementerian ke Pengadilan Tata Usaha Negara (PTUN). Dalam persidangan, hakim memberikan waktu dan kesempatan yang sama kepada penggugat maupun tergugat untuk menghadirkan saksi ahli dan bukti tanpa sedikit pun terpengaruh oleh tekanan jabatan tergugat. Hal ini merupakan wujud nyata dari pilar...',
+                options: [
+                    'Demokrasi dengan Pengadilan yang Merdeka (independen)',
+                    'Demokrasi dengan Otonomi Daerah',
+                    'Demokrasi dengan Kemakmuran',
+                    'Demokrasi dengan Kecerdasan Emosional'
+                ],
+                answer: 0,
+                explanation: 'Pilar ke-7 (Demokrasi dengan Pengadilan yang Merdeka) menghendaki sistem peradilan independen yang memberi peluang seluas-luasnya kepada semua pihak (penggugat, tergugat, penuntut umum, terdakwa) dengan hak yang sama untuk mengajukan dalil, fakta, saksi, dan alat bukti demi menemukan hukum yang seadil-adilnya.'
+            },
+            {
+                id: 14,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Otonomi Daerah',
+                question: 'Studi Kasus: Sebuah kabupaten di kawasan Indonesia Timur memiliki potensi kelautan dan perikanan yang melimpah, namun memiliki karakteristik geografis kepulauan yang berbeda dari wilayah di Pulau Jawa. Melalui kewenangan otonomi daerah, pemerintah kabupaten merancang kurikulum muatan lokal maritim dan tata kelola pelabuhan perikanan rakyat tanpa harus menunggu instruksi teknis untuk setiap detail urusan dari kementerian di Jakarta. Secara konstitusional, pilar Demokrasi dengan Otonomi Daerah berfungsi sebagai...',
+                options: [
+                    'Langkah awal menuju pembentukan negara federasi yang terpisah dari NKRI',
+                    'Pembatasan terhadap pemusatan kekuasaan eksekutif dan legislatif di tingkat pusat agar daerah mampu mengurus rumah tangganya sendiri',
+                    'Penyerahan kedaulatan pertahanan dan kebijakan luar negeri kepada pemerintah kabupaten/kota',
+                    'Penghapusan kewajiban pemerintah pusat dalam memberikan dana perimbangan keuangan kepada daerah'
+                ],
+                answer: 1,
+                explanation: 'Dalam 10 Pilar Demokrasi Pancasila, Otonomi Daerah merupakan pembatasan terhadap kekuasaan negara (khususnya legislatif dan eksekutif pusat serta Presiden) dengan membentuk daerah otonom yang mampu mengatur dan menyelenggarakan urusan pemerintahan sebagai urusan rumah tangganya sendiri.'
+            },
+            {
+                id: 15,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Pilar Demokrasi: Keadilan Sosial',
+                question: 'Studi Kasus: Dalam penyaluran subsidi energi dan insentif pajak nasional, pemerintah merancang kebijakan afirmatif yang memprioritaskan pelaku usaha mikro, kecil, dan masyarakat berpenghasilan rendah, serta mencabut fasilitas pajak istimewa yang selama ini hanya dinikmati segelintir konglomerasi besar. Kebijakan ini sejalan dengan pilar ke-10 Demokrasi Pancasila, yaitu Demokrasi yang Berkeadilan Sosial, karena...',
+                options: [
+                    'Menjamin tidak adanya golongan, lapisan, atau kelompok tertentu yang menjadi "anak emas" dengan hak-hak istimewa',
+                    'Menyamakan secara mutlak besaran pendapatan seluruh warga negara tanpa memandang prestasi kerja',
+                    'Membatasi hak kepemilikan pribadi atas aset produktif bagi seluruh warga negara',
+                    'Mengalihkan seluruh tanggung jawab kesejahteraan sosial dari negara kepada lembaga filantropi swasta'
+                ],
+                answer: 0,
+                explanation: 'Pilar ke-10 (Demokrasi yang Berkeadilan Sosial) menggariskan keadilan sosial di antara berbagai kelompok, golongan, dan lapisan masyarakat sehingga tidak ada golongan atau organisasi yang menjadi "anak emas" yang diberi berbagai keistimewaan atau hak-hak khusus.'
+            },
+            {
+                id: 16,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Dinamika Sejarah: Demokrasi Parlementer (1945–1959)',
+                question: 'Studi Kasus: Seorang mahasiswa sejarah menganalisis arsip kabinet Indonesia pada rentang tahun 1950 hingga 1959. Ia menemukan bahwa dalam kurun waktu kurang dari satu dekade terjadi pergantian perdana menteri dan kabinet berkali-kali akibat mosi tidak percaya di parlemen, sehingga program pembangunan jangka panjang sering terhenti di tengah jalan. Karakteristik dinamika demokrasi pada periode Republik Indonesia I tersebut menunjukkan...',
+                options: [
+                    'Terlalu dominannya kekuasaan Presiden sehingga parlemen tidak memiliki fungsi pengawasan',
+                    'Menonjolnya peranan parlemen dan partai-partai politik (demokrasi parlementer) yang berujung pada tingginya ketidakstabilan politik',
+                    'Berhasilnya penyederhanaan partai politik menjadi hanya tiga kekuatan politik utama',
+                    'Diterapkannya pemilihan presiden secara langsung oleh rakyat untuk pertama kalinya'
+                ],
+                answer: 1,
+                explanation: 'Masa Republik Indonesia I (1945–1959) disebut masa Demokrasi Konstitusional/Parlementer yang menonjolkan peranan parlemen dan partai-partai politik, namun berdampak pada ketidakstabilan politik karena sering terjadinya pergantian kabinet.'
+            },
+            {
+                id: 17,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Dinamika Sejarah: Demokrasi Terpimpin & Orde Baru',
+                question: 'Studi Kasus: Pada masa Orde Baru (1966–1998), pemilihan umum dilaksanakan secara rutin setiap lima tahun dan sistem pemerintahan secara formal dinamakan "Demokrasi Pancasila". Namun dalam praktiknya, kebebasan pers dibatasi melalui pencabutan SIUPP, oposisi politik dikekang, dan praktik KKN menguat. Perbandingan yang tepat antara penyimpangan pada masa Demokrasi Terpimpin (1959–1965) dan Orde Baru (1966–1998) adalah...',
+                options: [
+                    'Keduanya sama-sama menerapkan sistem multipartai ekstrem yang menyebabkan kabinet jatuh setiap enam bulan',
+                    'Demokrasi Terpimpin ditandai pemusatan kekuasaan pada Presiden dan pengkultusan individu, sedangkan Orde Baru secara formal mengklaim Demokrasi Pancasila namun praktiknya otoriter dan sentralistik',
+                    'Demokrasi Terpimpin sepenuhnya mematuhi UUD 1945 secara murni dan konsekuen, sedangkan Orde Baru memberlakukan kembali UUDS 1950',
+                    'Pada kedua masa tersebut, lembaga legislatif dan yudikatif memiliki independensi penuh terhadap kekuasaan eksekutif'
+                ],
+                answer: 1,
+                explanation: 'Pada masa Demokrasi Terpimpin (1959–1965) terjadi penyimpangan melalui pemusatan kekuasaan pada Presiden dan pengkultusan individu. Pada masa Orde Baru (1966–1998) secara formal bernama Demokrasi Pancasila dengan sistem presidensiil, namun praktiknya otoriter, marak KKN, dan mengekang kebebasan politik.'
+            },
+            {
+                id: 18,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Dinamika Sejarah: Era Reformasi (1998–Sekarang)',
+                question: 'Studi Kasus: Pasca-1998, MPR melakukan amandemen UUD 1945 sebanyak empat kali (1999–2002). Perubahan tersebut menghapus kedudukan MPR sebagai lembaga tertinggi negara, membatasi masa jabatan Presiden maksimal dua periode, membentuk Mahkamah Konstitusi dan DPD, serta menyelenggarakan pemilu presiden secara langsung. Tujuan utama dari rangkaian perubahan ketatanegaraan di era Reformasi ini adalah...',
+                options: [
+                    'Mengembalikan sistem pemerintahan parlementer seperti pada masa berlakunya UUDS 1950',
+                    'Purifikasi demokrasi konstitusional dan penguatan mekanisme checks and balances sebagai koreksi atas praktik otoritarianisme masa lalu',
+                    'Menghapuskan peran partai politik dalam proses rekrutmen calon anggota legislatif maupun presiden',
+                    'Menjadikan lembaga yudikatif sebagai pemegang kedaulatan tertinggi menggantikan rakyat'
+                ],
+                answer: 1,
+                explanation: 'Masa Republik Indonesia IV (1998–sekarang / Era Reformasi) bertujuan melakukan purifikasi demokrasi, menegakkan kedaulatan rakyat, menguatkan checks and balances, dan mengoreksi penyimpangan kekuasaan otoriter pada masa sebelumnya.'
+            },
+            {
+                id: 19,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Kelembagaan Negara: Wewenang MPR',
+                question: 'Studi Kasus: Dalam sebuah skenario ketatanegaraan darurat, Presiden dan Wakil Presiden berhalangan tetap secara bersamaan dalam masa jabatannya karena kecelakaan pesawat saat menjalankan tugas negara. Berdasarkan UUD NRI Tahun 1945 Pasal 8 ayat (3), mekanisme konstitusional yang dijalankan oleh Majelis Permusyawaratan Rakyat (MPR) adalah...',
+                options: [
+                    'Menunjuk Ketua MPR dan Ketua DPR sebagai pelaksana tugas Presiden dan Wakil Presiden hingga akhir masa jabatan',
+                    'Menyelenggarakan sidang untuk memilih Presiden dan Wakil Presiden dari dua pasangan calon yang diusulkan oleh parpol/gabungan parpol peraih suara terbanyak pertama dan kedua pada pemilu sebelumnya',
+                    'Membubarkan kabinet dan menyerahkan kekuasaan pemerintahan sementara kepada Mahkamah Agung dan BPK',
+                    'Menetapkan perpanjangan masa jabatan menteri-menteri koordinator untuk memimpin negara tanpa pemilihan'
+                ],
+                answer: 1,
+                explanation: 'Sesuai Pasal 8 ayat (3) UUD NRI Tahun 1945, jika Presiden dan Wakil Presiden mangkat, berhenti, diberhentikan, atau tidak dapat melakukan kewajibannya secara bersamaan, MPR memilih Presiden dan Wakil Presiden dari dua pasangan calon yang diusulkan oleh partai politik atau gabungan partai politik yang pasangan calonnya meraih suara terbanyak pertama dan kedua dalam pemilu sebelumnya.'
+            },
+            {
+                id: 20,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Kelembagaan Negara: Fungsi DPR RI',
+                question: 'Studi Kasus: Komisi XI DPR RI melakukan rapat kerja dengan Menteri Keuangan untuk membahas Rancangan Undang-Undang tentang Anggaran Pendapatan dan Belanja Negara (APBN), sekaligus menindaklanjuti hasil pemeriksaan pengelolaan keuangan negara yang diserahkan oleh Badan Pemeriksa Keuangan (BPK). Aktivitas yang dilakukan DPR dalam kasus tersebut merupakan pelaksanaan dari...',
+                options: [
+                    'Fungsi legislasi dalam menyusun Program Legislasi Nasional (Prolegnas)',
+                    'Fungsi anggaran DPR dalam memberikan persetujuan RUU APBN dan menindaklanjuti laporan BPK',
+                    'Fungsi yudikatif DPR dalam mengadili pelanggaran administrasi keuangan kementerian',
+                    'Wewenang khusus MPR dalam mengubah ketentuan keuangan dalam Undang-Undang Dasar'
+                ],
+                answer: 1,
+                explanation: 'Salah satu tugas dan wewenang DPR dalam menjalankan fungsi anggaran adalah memberikan persetujuan atas RUU tentang APBN yang diajukan Presiden serta menindaklanjuti hasil pemeriksaan atas pengelolaan dan tanggung jawab keuangan negara yang disampaikan oleh BPK.'
+            },
+            {
+                id: 21,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Kelembagaan Negara: Tugas & Wewenang DPD (UU No. 2 Tahun 2018)',
+                question: 'Studi Kasus: Pemerintah mengajukan RUU tentang Hubungan Keuangan antara Pemerintah Pusat dan Pemerintahan Daerah serta RUU yang berkaitan dengan pajak dan pendidikan. Anggota Dewan Perwakilan Daerah (DPD) kemudian turun ke daerah pemilihannya untuk berdialog dengan DPRD dan masyarakat, lalu menyusun Daftar Inventaris Masalah (DIM) untuk disampaikan kepada DPR. Berdasarkan UU No. 2 Tahun 2018 Pasal 249, langkah DPD tersebut menunjukkan perannya dalam...',
+                options: [
+                    'Mengesahkan secara sepihak undang-undang tentang otonomi daerah tanpa perlu persetujuan DPR dan Presiden',
+                    'Mengajukan, membahas, dan memberikan pertimbangan atas RUU terkait otonomi daerah, hubungan pusat-daerah, pajak, pendidikan, dan agama',
+                    'Membatalkan peraturan daerah provinsi yang dinilai bertentangan dengan anggaran pendapatan negara',
+                    'Menetapkan besaran tarif pajak daerah secara langsung bersama gubernur dan bupati/walikota'
+                ],
+                answer: 1,
+                explanation: 'Menurut UU No. 2 Tahun 2018 Pasal 249, DPD berwenang mengajukan, membahas, dan memberikan pertimbangan atas RUU yang berkaitan dengan otonomi daerah, hubungan pusat dan daerah, pembentukan/pemekaran daerah, pengelolaan SDA, perimbangan keuangan pusat-daerah, serta menyusun DIM RUU terkait pajak, pendidikan, dan agama.'
+            },
+            {
+                id: 22,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Kinerja Lembaga Perwakilan',
+                question: 'Studi Kasus: Saat rapat paripurna pembahasan kebijakan publik yang berdampak luas pada hajat hidup rakyat berlangsung, kamera wartawan menangkap sejumlah anggota legislatif tertidur pulas dan sebagian lainnya justru asyik bermain gim di layar tablet mereka. Fenomena perilaku wakil rakyat tersebut menggambarkan salah satu masalah krusial demokrasi Indonesia saat ini, yaitu...',
+                options: [
+                    'Terlalu tingginya beban kerja legislasi sehingga rapat paripurna tidak lagi diperlukan',
+                    'Buruknya kinerja dan rendahnya integritas moral lembaga perwakilan rakyat dalam mengemban amanat kedaulatan rakyat',
+                    'Keberhasilan digitalisasi parlemen dalam meningkatkan efisiensi pengambilan keputusan politik',
+                    'Lemahnya kewenangan konstitusional lembaga legislatif dibandingkan lembaga yudikatif'
+                ],
+                answer: 1,
+                explanation: 'Gambar dan analisis dalam materi menyoroti bahwa salah satu permasalahan utama demokrasi Indonesia saat ini adalah buruknya kinerja lembaga perwakilan dan partai politik yang mengabaikan aspirasi serta amanat kedaulatan rakyat.'
+            },
+            {
+                id: 23,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Konflik Agraria & Kedaulatan Rakyat',
+                question: 'Studi Kasus: Di sebuah pulau pesisir (seperti kasus konflik agraria di Pulau Rempang), warga kampung tua yang telah bermukim secara turun-temurun sejak abad ke-19 terancam digusur demi proyek investasi skala besar karena mereka tidak memiliki sertifikat tanah formal modern, dan aspirasi penolakan mereka kurang didengar dalam perencanaan proyek. Dalam perspektif evaluasi demokrasi Indonesia, kasus ini merefleksikan problem...',
+                options: [
+                    'Demokrasi prosedural yang berjalan tetapi membuang kedaulatan rakyat dan mengabaikan hak masyarakat lokal atas ruang hidupnya',
+                    'Terlalu kuatnya perlindungan hukum adat sehingga menghambat seluruh pertumbuhan ekonomi nasional',
+                    'Penerapan prinsip demokrasi desa secara utuh dalam kebijakan tata ruang investasi nasional',
+                    'Keseimbangan sempurna antara kepentingan pemilik modal dan kesejahteraan masyarakat pesisir'
+                ],
+                answer: 0,
+                explanation: 'Kasus konflik agraria/investasi di kampung tua Rempang diangkat dalam materi sebagai ilustrasi masalah "Demokrasi TETAPI membuang kedaulatan rakyat", di mana kebijakan atas nama investasi mengesampingkan hak historis dan aspirasi rakyat kecil.'
+            },
+            {
+                id: 24,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Krisis Partisipasi Politik',
+                question: 'Studi Kasus: Di sebuah kabupaten dengan tingkat kemiskinan tinggi dan rata-rata lama sekolah penduduk yang rendah, tingkat partisipasi pemilih substantif sangat minim. Warga cenderung apatis terhadap musyawarah perencanaan pembangunan (Musrenbang) karena merasa usulan mereka tidak pernah diakomodasi oleh pemerintah daerah, dan hanya hadir saat ada pembagian bantuan tunai menjelang pemilu. Menurut materi perkuliahan, tiga faktor utama penyebab krisis partisipasi politik rakyat pada kasus tersebut adalah...',
+                options: [
+                    'Tingginya literasi digital, kuatnya masyarakat sipil, dan banyaknya jumlah partai politik peserta pemilu',
+                    'Pendidikan yang rendah, tingkat ekonomi rakyat yang rendah, serta partisipasi rakyat yang kurang mendapat tempat dari pemerintah',
+                    'Sistem pemilihan langsung, otonomi daerah yang terlalu luas, dan pengawasan ketat dari pers',
+                    'Dominasi pemilih muda, tingginya kesadaran hukum, dan transparansi anggaran pemerintah daerah'
+                ],
+                answer: 1,
+                explanation: 'Dalam materi Bab VII dijelaskan bahwa krisis partisipasi politik rakyat disebabkan oleh tiga faktor utama: (1) pendidikan yang rendah menyebabkan rakyat kurang aktif berpartisipasi, (2) tingkat ekonomi rakyat yang rendah, dan (3) partisipasi politik rakyat kurang mendapat tempat oleh pemerintah.'
+            },
+            {
+                id: 25,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Dinasti Politik & Oligarki',
+                question: 'Studi Kasus: Di beberapa daerah maupun di tingkat nasional, jabatan strategis publik seperti gubernur, bupati, walikota, hingga calon anggota legislatif diisi secara bergantian oleh anggota keluarga inti yang sama (suami, istri, anak, adik, ipar) yang didukung oleh jaringan konglomerasi pemilik modal besar. Dampak paling serius dari fenomena dinasti politik dan oligarki kapitalistik terhadap demokrasi Indonesia adalah...',
+                options: [
+                    'Meningkatnya efisiensi koordinasi kebijakan publik karena seluruh pejabat berasal dari satu keluarga',
+                    'Terjadinya "ilusi demokrasi" di mana kekuasaan dan kebijakan publik bergeser melayani kepentingan elit dan kroni, bukan kesejahteraan rakyat',
+                    'Terbukanya kesempatan yang setara bagi setiap warga negara non-elit untuk berkompetisi secara adil dalam pemilu',
+                    'Berkurangnya biaya politik dalam penyelenggaraan pemilihan kepala daerah dan pemilihan legislatif'
+                ],
+                answer: 1,
+                explanation: 'Catatan dinasti politik di berbagai daerah dan fenomena konglomerasi keluarga yang mencalonkan diri beramai-ramai menunjukkan munculnya oligarki dan dinasti politik yang menciptakan "ilusi demokrasi", menggeser tujuan kekuasaan dari kesejahteraan rakyat menjadi pelanggengan kekuasaan elit.'
+            },
+            {
+                id: 26,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Politik Uang & Politik Identitas',
+                question: 'Studi Kasus: Sebuah survei pascapemilu menunjukkan bahwa sebagian pemilih menentukan pilihannya bukan berdasarkan rekam jejak atau program kerja kandidat, melainkan karena menerima amplop uang menjelang hari pencoblosan ("serangan fajar") serta terprovokasi isu sentimen suku dan agama (SARA) yang disebarkan tim sukses. Kombinasi masalah ini merusak kualitas demokrasi karena...',
+                options: [
+                    'Politik uang merusak rasionalitas pemilih dan membuat biaya politik mahal, sementara politik identitas memicu polarisasi serta konflik komunal',
+                    'Politik uang membantu pemerataan distribusi pendapatan secara adil di kalangan masyarakat berpenghasilan rendah',
+                    'Politik identitas memperkuat persatuan nasional melalui penegasan solidaritas kelompok mayoritas',
+                    'Keduanya merupakan instrumen sah dalam meningkatkan angka partisipasi pemilih pemula di daerah terpencil'
+                ],
+                answer: 0,
+                explanation: 'Dalam audit struktural tantangan kontemporer, politik uang merusak rasionalitas pemilih dan menjadikan proses politik sangat mahal (memicu korupsi setelah terpilih), sedangkan politik identitas (SARA) mengeksploitasi sentimen kelompok dan memicu konflik komunal.'
+            },
+            {
+                id: 27,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Tantangan Kontemporer: Penegakan Hukum & Era Digital',
+                question: 'Studi Kasus: Seorang nenek miskin yang mengambil beberapa batang kayu kering di lahan konsesi dijatuhi hukuman pidana dengan cepat, sementara seorang korporator besar yang merugikan keuangan negara triliunan rupiah mendapat vonis ringan dan fasilitas mewah. Di saat bersamaan, media sosial dipenuhi hoaks yang membela koruptor tersebut. Fenomena ini menunjukkan tantangan demokrasi Indonesia berupa...',
+                options: [
+                    'Penegakan hukum yang "tajam ke bawah, tumpul ke atas" serta rendahnya etika dan literasi di era digital',
+                    'Berjalannya prinsip persamaan kedudukan di depan hukum (equality before the law) secara proporsional',
+                    'Tingginya indeks kesopanan digital (Digital Civility Index) masyarakat Indonesia dalam mengkritik peradilan',
+                    'Keberhasilan sistem pengadilan yang merdeka dalam memberikan efek jera bagi pelaku kejahatan kerah putih'
+                ],
+                answer: 0,
+                explanation: 'Audit struktural menyoroti dua tantangan yang saling berkelindan: penegakan hukum yang lemah ("tajam ke bawah, tumpul ke atas") serta tantangan era digital berupa disinformasi/hoaks dan ujaran kebencian (rendahnya Digital Civility Index).'
+            },
+            {
+                id: 28,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Penguatan Sistemik: Demokrasi sebagai Way of Life',
+                question: 'Studi Kasus: Sebuah negara memiliki konstitusi demokratis yang lengkap, lembaga pemilu independen, dan partai politik yang banyak, namun dalam kehidupan sehari-hari warganya mudah main hakim sendiri, menolak perbedaan pendapat di ruang kelas maupun media sosial, dan mengabaikan aturan lalu lintas jika tidak ada polisi. Menurut sintesis materi Demokrasi Pancasila, kondisi tersebut berisiko melahirkan anarki karena...',
+                options: [
+                    'Demokrasi hanya dijalankan sebagai prosedur formalistik tanpa diinternalisasi sebagai sikap hidup (way of life) dan budaya kewarganegaraan (civic culture)',
+                    'Jumlah partai politik di negara tersebut terlalu sedikit untuk menampung seluruh aspirasi warga',
+                    'Hukuman pidana bagi pelanggar lalu lintas belum cukup berat untuk menciptakan ketertiban',
+                    'Sistem pemerintahan presidensiil tidak cocok diterapkan pada masyarakat yang majemuk'
+                ],
+                answer: 0,
+                explanation: 'Demokrasi tidak akan bertahan jika hanya berupa sistem formalistik. Ia membutuhkan internalisasi sebagai sikap hidup (way of life) dan civic culture yang membentuk "The Smart & Good Citizen"; tanpa itu, negara demokrasi hanya akan menghasilkan anarki.'
+            },
+            {
+                id: 29,
+                type: 'case',
+                bab: 'Bab VII',
+                topic: 'Penguatan Sistemik: Pendidikan Kewarganegaraan & Literasi Digital',
+                question: 'Studi Kasus: Di sebuah perguruan tinggi, pembelajaran Pendidikan Kewarganegaraan tidak lagi dilakukan dengan metode hafalan pasal secara indoktrinatif, melainkan melalui bedah kasus kebijakan publik, verifikasi fakta berita viral menggunakan prinsip "saring sebelum sharing", serta pelatihan advokasi aspirasi warga secara konstitusional. Pendekatan pembelajaran ini bertujuan membangun...',
+                options: [
+                    'Kepatuhan buta mahasiswa terhadap setiap kebijakan penguasa tanpa kritik',
+                    'Kecerdasan kewarganegaraan (civic intelligence), daya kritis, dan etika berinternet (netiket)',
+                    'Sikap apatisme politik agar mahasiswa hanya fokus pada capaian akademik semata',
+                    'Kemampuan mahasiswa untuk memenangkan perdebatan di media sosial melalui serangan personal'
+                ],
+                answer: 1,
+                explanation: 'Penguatan sistemik demokrasi berkualitas dilakukan melalui Pendidikan Kewarganegaraan dengan metode kritis (bukan indoktrinasi) untuk membentuk civic intelligence serta literasi digital dengan prinsip "saring sebelum sharing" dan "think before posting".'
+            },
+            {
+                id: 30,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Integrasi Internasional: Pasar Bersama & Perdagangan Bebas',
+                question: 'Studi Kasus: Negara-negara anggota Perhimpunan Bangsa-Bangsa Asia Tenggara (ASEAN) menyepakati Masyarakat Ekonomi ASEAN (AEC) yang bertujuan memangkas hambatan tarif bea masuk, menyederhanakan prosedur kepabeanan, serta memfasilitasi aliran bebas barang, jasa, investasi, dan tenaga kerja terampil di kawasan Asia Tenggara. Bentuk integrasi internasional yang tercermin dalam pembentukan AEC tersebut adalah...',
+                options: [
+                    'Uni Mata Uang tunggal kawasan Asia Tenggara',
+                    'Pasar Bersama (Common Market) dan Kemitraan Perdagangan Bebas',
+                    'Penyatuan kedaulatan militer dan penghapusan batas teritorial negara-negara ASEAN',
+                    'Unifikasi kebijakan pajak penghasilan individu di seluruh negara Asia Tenggara'
+                ],
+                answer: 1,
+                explanation: 'Masyarakat Ekonomi ASEAN (AEC) merupakan contoh nyata dari Kemitraan Perdagangan Bebas dan Pasar Bersama (Common Market), di mana hambatan perdagangan seperti tarif, kuota impor, dan hambatan teknis dikurangi atau dihapuskan untuk meningkatkan efisiensi ekonomi kawasan.'
+            },
+            {
+                id: 31,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Integrasi Internasional: Aliansi Politik & Unifikasi Kebijakan',
+                question: 'Studi Kasus: Menghadapi ancaman krisis iklim global dan kejahatan lintas batas, dua puluh tujuh negara anggota Uni Eropa tidak hanya menyatukan standar regulasi perdagangan dan kebijakan moneter, tetapi juga merumuskan sikap diplomasi luar negeri yang seragam serta komitmen pengurangan emisi karbon yang mengikat seluruh anggotanya. Dalam klasifikasi bentuk integrasi internasional, kerja sama ini menggabungkan...',
+                options: [
+                    'Unifikasi kebijakan dan aliansi politik untuk mengatasi masalah bersama lintas negara',
+                    'Isolasionisme ekonomi dan proteksionisme budaya lokal',
+                    'Pertukaran pelajar bilateral tanpa ikatan perjanjian hukum internasional',
+                    'Dominasi perusahaan swasta atas kedaulatan parlemen nasional'
+                ],
+                answer: 0,
+                explanation: 'Uni Eropa menerapkan berbagai tingkatan integrasi internasional sekaligus, termasuk Unifikasi Kebijakan (kebijakan ekonomi/moneter/lingkungan yang seragam) dan Aliansi Politik (kerja sama politik erat untuk isu keamanan regional, lingkungan, dan perubahan iklim).'
+            },
+            {
+                id: 32,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Integrasi Internasional: Integrasi Budaya',
+                question: 'Studi Kasus: Melalui program pertukaran mahasiswa dan dosen tingkat regional seperti ASEAN International Mobility for Students (AIMS) serta festival seni serumpun yang rutin digelar setiap tahun, para pemuda dari Indonesia, Malaysia, Thailand, dan Filipina saling mempelajari bahasa, sejarah, dan kearifan lokal masing-masing. Kegiatan ini merupakan wujud bentuk integrasi internasional di bidang...',
+                options: [
+                    'Uni Mata Uang',
+                    'Integrasi Budaya untuk memperkuat pemahaman dan hubungan antarbangsa',
+                    'Unifikasi Kebijakan Fiskal',
+                    'Pasar Tunggal Tenaga Kerja Industri Berat'
+                ],
+                answer: 1,
+                explanation: 'Integrasi Budaya adalah bentuk integrasi internasional yang menggalang kerja sama di bidang budaya, pendidikan, dan sosial antarnegara guna memperkuat saling pemahaman (mutual understanding) dan hubungan antarbangsa.'
+            },
+            {
+                id: 33,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Fenomena Globalisasi dalam Kehidupan Sehari-hari',
+                question: 'Studi Kasus: Seorang mahasiswa di Purwokerto dapat mengikuti kuliah tamu daring dari profesor di London secara waktu nyata (real-time), memesan buku referensi dari penerbit di Amerika Serikat melalui pembayaran digital lintas negara, sekaligus berdiskusi dengan rekan risetnya di Tokyo dalam satu sore. Menurut pandangan sosiolog Roland Robertson dan empat fenomena utama globalisasi, ilustrasi ini menunjukkan bahwa globalisasi...',
+                options: [
+                    'Hanya terjadi pada sektor perdagangan komoditas tambang antarperusahaan besar',
+                    'Menciptakan "dunia tunggal" dengan percepatan interaksi sosial lintas batas geografis yang ditopang revolusi teknologi elektronika',
+                    'Memperlebar jarak komunikasi antarindividu karena perbedaan zona waktu antarbenua',
+                    'Mengembalikan pola interaksi masyarakat lokal menjadi terisolasi dari dunia luar'
+                ],
+                answer: 1,
+                explanation: 'Roland Robertson mendefinisikan globalisasi sebagai proses yang menghasilkan dunia tunggal di mana masyarakat dunia saling bergantung, didukung empat fenomena pesat sejak pertengahan abad ke-20 seperti revolusi elektronika/smartphone dan tumbuhnya ruang pergaulan transnasional.'
+            },
+            {
+                id: 34,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Globalisasi Bidang Politik',
+                question: 'Studi Kasus: Ketika terjadi pergantian kekuasaan secara drastis di Afghanistan dengan kembalinya kelompok Taliban memegang kendali pemerintahan, peristiwa domestik tersebut segera memicu penyesuaian kebijakan luar negeri, diplomasi kemanusiaan, dan pengaturan arus pengungsi di berbagai negara seperti Amerika Serikat, Jerman, Inggris, hingga Indonesia. Fenomena ini membuktikan karakteristik globalisasi politik, yaitu...',
+                options: [
+                    'Peristiwa politik di satu negara dapat menimbulkan efek berantai dan memengaruhi arah kebijakan negara-negara lain di dunia',
+                    'Setiap negara memiliki kekebalan mutlak sehingga dinamika politik suatu negara tidak pernah berdampak ke luar negeri',
+                    'Kebijakan luar negeri negara-negara di dunia sepenuhnya ditentukan oleh perusahaan multinasional',
+                    'Konflik politik regional hanya berdampak pada negara-negara yang memiliki mata uang yang sama'
+                ],
+                answer: 0,
+                explanation: 'Contoh globalisasi di bidang politik (seperti kasus pergantian kekuasaan di Afghanistan) memperlihatkan keterhubungan global di mana dinamika politik di satu titik dunia segera memicu respons dan peralihan arah kebijakan luar negeri banyak negara.'
+            },
+            {
+                id: 35,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Pendekatan Globalisasi: Sistem Global (G-7, G-20, Periferal)',
+                question: 'Studi Kasus: Dalam Konferensi Tingkat Tinggi (KTT) di Carbis Bay, Inggris, tujuh negara dengan kekuatan ekonomi maju (AS, Inggris, Kanada, Prancis, Jerman, Italia, Jepang) menyepakati standar baru transisi energi hijau dan pembiayaan iklim global. Kesepakatan tersebut mau tidak mau memengaruhi kebijakan industri dan perdagangan negara-negara berkembang maupun negara anggota G-20 seperti Indonesia. Analisis fenomena ini paling tepat dijelaskan menggunakan...',
+                options: [
+                    'Pendekatan Budaya Global',
+                    'Pendekatan Sistem Global (kategorisasi negara dominan G-7, semi-periferal G-20, dan periferal)',
+                    'Pendekatan Kapitalisme Konsumtif Lokal',
+                    'Pendekatan Demokrasi Desa Tradisional'
+                ],
+                answer: 1,
+                explanation: 'Pendekatan Sistem Global membagi kekuatan dunia menjadi tiga kategori: negara dominan (G-7 yang menguasai ~60% kekayaan global), negara semi-periferal (G-20 termasuk Indonesia yang ekonominya berkembang pesat), dan negara periferal (pinggiran) yang terdampak oleh keputusan negara dominan.'
+            },
+            {
+                id: 36,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Pendekatan Globalisasi: Budaya Global',
+                question: 'Studi Kasus: Generasi muda di berbagai kota di Indonesia jauh lebih hafal lirik lagu pop Barat atau Korea, meniru gaya busana serta pola konsumsi makanan cepat saji luar negeri yang viral di media massa global, namun mulai merasa asing dan menganggap kesenian tradisional daerahnya sendiri sebagai sesuatu yang kuno. Dalam kajian globalisasi, gejala penyeragaman selera yang mengancam eksistensi kearifan lokal ini dianalisis melalui...',
+                options: [
+                    'Pendekatan Budaya Global',
+                    'Pendekatan Sistem Moneter Internasional',
+                    'Pendekatan Aliansi Politik Regional',
+                    'Pendekatan Kedaulatan Teritorial Klasik'
+                ],
+                answer: 0,
+                explanation: 'Pendekatan Budaya Global memandang globalisasi sebagai proses penyeragaman budaya yang dipengaruhi media massa menuju budaya tunggal, yang berisiko memudarkan dan memunahkan budaya serta kearifan lokal.'
+            },
+            {
+                id: 37,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Pendekatan Globalisasi: Masyarakat & Politik Global',
+                question: 'Studi Kasus: Ketika pandemi Covid-19 melanda dunia sejak awal 2020, Badan Kesehatan Dunia (WHO) sebagai lembaga internasional di bawah Perserikatan Bangsa-Bangsa (PBB) mengeluarkan protokol kesehatan darurat, pedoman pembatasan perjalanan internasional, serta standar distribusi vaksin yang mendesak hampir seluruh pemerintah negara di dunia untuk mematuhinya. Fenomena dominasi lembaga supranasional ini merupakan contoh dari...',
+                options: [
+                    'Pendekatan Kapitalisme Global melalui perusahaan transnasional',
+                    'Pendekatan Masyarakat dan Politik Global',
+                    'Pendekatan Pasar Tunggal Komoditas Pertanian',
+                    'Pendekatan Demokrasi Konstitusional Parlementer'
+                ],
+                answer: 1,
+                explanation: 'Pendekatan Masyarakat dan Politik Global melihat pengaruh globalisasi terjadi berkat dominasi kekuasaan dan politik global melalui organisasi internasional seperti PBB dan WHO (serta forum G-7/G-20) yang mampu mendesak negara-negara mengikuti arahannya.'
+            },
+            {
+                id: 38,
+                type: 'case',
+                bab: 'Bab IV',
+                topic: 'Pendekatan Globalisasi: Kapitalisme Global (MNC & TNC)',
+                question: 'Studi Kasus: Sebuah korporasi teknologi dan ritel global yang berkantor pusat di negara maju membuka ribuan gerai cabang, pabrik perakitan, dan platform pemasaran digital di berbagai negara berkembang. Melalui iklan masif, korporasi ini membentuk gaya hidup masyarakat lokal agar terus membeli gawai seri terbaru setiap tahun. Dalam pendekatan kapitalisme global, peran korporasi lintas
